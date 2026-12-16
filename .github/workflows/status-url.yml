@@ -1,7 +1,6 @@
 name: SmartUI status URL (TE-40514)
 
 on:
-  push:
   workflow_dispatch:
 
 jobs:
