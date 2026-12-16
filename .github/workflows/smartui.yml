@@ -1,0 +1,22 @@
+name: SmartUI (released CLI)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  smartui:
+    runs-on: ubuntu-24.04
+    env:
+      LT_USERNAME: ${{ secrets.LT_USERNAME }}
+      LT_ACCESS_KEY: ${{ secrets.LT_ACCESS_KEY }}
+      PROJECT_NAME: TE-40514-status-url-hk
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: SmartUI upload
+        run: npx -y @lambdatest/smartui-cli upload images --buildName "released-${{ github.run_id }}"

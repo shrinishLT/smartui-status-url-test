@@ -1,7 +1,6 @@
 name: SmartUI check
 
 on:
-  push:
   workflow_dispatch:
 
 jobs:
