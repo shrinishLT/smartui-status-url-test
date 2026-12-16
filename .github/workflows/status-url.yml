@@ -7,7 +7,7 @@ on:
 jobs:
   status-url:
     name: ${{ matrix.cli }} CLI
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -16,6 +16,7 @@ jobs:
       LT_USERNAME: ${{ secrets.LT_USERNAME }}
       LT_ACCESS_KEY: ${{ secrets.LT_ACCESS_KEY }}
       PROJECT_NAME: TE-40514-status-url-hk
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -35,7 +36,7 @@ jobs:
           git clone --depth 1 -b feat/TE-40514 https://github.com/LambdaTest/smartui-cli.git "$RUNNER_TEMP/cli"
           cd "$RUNNER_TEMP/cli"
           git log -1 --format='CLI commit %h %s'
-          npx -y pnpm@9 install --frozen-lockfile
+          npx -y pnpm@9 install --no-frozen-lockfile
           npx -y pnpm@9 run build
           echo "SMARTUI=node $RUNNER_TEMP/cli/dist/index.cjs" >> "$GITHUB_ENV"
 
