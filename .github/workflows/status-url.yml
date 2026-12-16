@@ -1,0 +1,49 @@
+name: SmartUI status URL (TE-40514)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  status-url:
+    name: ${{ matrix.cli }} CLI
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cli: [released, branch]
+    env:
+      LT_USERNAME: ${{ secrets.LT_USERNAME }}
+      LT_ACCESS_KEY: ${{ secrets.LT_ACCESS_KEY }}
+      PROJECT_NAME: TE-40514-status-url-hk
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install the released CLI from npm
+        if: matrix.cli == 'released'
+        run: |
+          npm install -g @lambdatest/smartui-cli
+          echo "SMARTUI=smartui" >> "$GITHUB_ENV"
+
+      - name: Build the CLI from LambdaTest/smartui-cli feat/TE-40514
+        if: matrix.cli == 'branch'
+        run: |
+          git clone --depth 1 -b feat/TE-40514 https://github.com/LambdaTest/smartui-cli.git "$RUNNER_TEMP/cli"
+          cd "$RUNNER_TEMP/cli"
+          git log -1 --format='CLI commit %h %s'
+          npx -y pnpm@9 install --frozen-lockfile
+          npx -y pnpm@9 run build
+          echo "SMARTUI=node $RUNNER_TEMP/cli/dist/index.cjs" >> "$GITHUB_ENV"
+
+      - name: GitHub Actions as-is (GITHUB_REPOSITORY set)
+        run: $SMARTUI --version && $SMARTUI upload images --buildName "gha-${{ matrix.cli }}-${{ github.run_id }}"
+
+      - name: Jenkins style (GIT_URL is the repository URL)
+        run: env -u GITHUB_REPOSITORY GIT_URL="https://github.com/${{ github.repository }}.git" $SMARTUI upload images --buildName "jenkins-${{ matrix.cli }}-${{ github.run_id }}"
+
+      - name: Any other CI (only CI=true and the origin remote)
+        run: env -u GITHUB_REPOSITORY $SMARTUI upload images --buildName "other-ci-${{ matrix.cli }}-${{ github.run_id }}"
