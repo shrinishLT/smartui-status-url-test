@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [storybook-e2e]
   workflow_dispatch:
+    inputs:
+      git_url:
+        description: GIT_URL to send, as Jenkins would
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -25,4 +30,5 @@ jobs:
       - name: Storybook build (${{ github.event_name }})
         env:
           PROJECT_TOKEN: ${{ secrets.SB_STAGE_PROJECT_TOKEN }}
+          GIT_URL: ${{ inputs.git_url }}
         run: node "$RUNNER_TEMP/sb/index.js" --env stage storybook ./storybook-static --config smartui-storybook.json --force-rebuild --buildName "${{ github.event_name }}-${{ github.run_id }}"
