@@ -1,0 +1,1 @@
+{ "storybook": { "browsers": ["chrome"], "viewports": [[1280]], "waitForPageRender": 15000, "include": [], "exclude": ["components-slow*", "components-edge*"] } }

@@ -1,0 +1,28 @@
+name: Storybook CLI (feat/TE-40514)
+
+on:
+  push:
+    branches: [storybook-e2e]
+  pull_request:
+    branches: [storybook-e2e]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smartui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the Storybook CLI from feat/TE-40514
+        run: |
+          git clone -q --depth 1 -b feat/TE-40514 https://github.com/LambdaTest/smartui-storybook.git "$RUNNER_TEMP/sb"
+          (cd "$RUNNER_TEMP/sb" && git log -1 --format='CLI commit %H' && npm ci --omit=dev --no-audit --no-fund >/dev/null)
+      - name: Storybook build (${{ github.event_name }})
+        env:
+          PROJECT_TOKEN: ${{ secrets.SB_STAGE_PROJECT_TOKEN }}
+        run: node "$RUNNER_TEMP/sb/index.js" --env stage storybook ./storybook-static --config smartui-storybook.json --force-rebuild --buildName "${{ github.event_name }}-${{ github.run_id }}"
